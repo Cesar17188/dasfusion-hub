@@ -1,0 +1,445 @@
+<div class="space-y-6">
+  <!-- Top Breadcrumb & Project Selector -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="space-y-1">
+      <a
+        routerLink="/admin/dashboard"
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Volver a Clientes &amp; Proyectos</span>
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+        Tablero Kanban de Avance
+      </h1>
+    </div>
+
+    <!-- Switch Selected Project -->
+    @if (adminService.projects().length > 0) {
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <label for="kanban-project-select" class="sr-only">Seleccionar proyecto</label>
+        <select
+          id="kanban-project-select"
+          [ngModel]="selectedProject()?.id"
+          (ngModelChange)="onProjectSwitch($event)"
+          class="das-input sm:w-72 font-semibold">
+          @for (p of adminService.projects(); track p.id) {
+            <option [value]="p.id">{{ p.title }} — {{ p.clientName }}</option>
+          }
+        </select>
+
+        <button
+          type="button"
+          (click)="openCreateTaskModal('backlog')"
+          class="btn-primary text-xs py-2.5 px-4 gap-1.5 shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Nueva Tarea</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (!selectedProject()) {
+    <div class="das-card p-10 text-center space-y-4">
+      <h2 class="text-lg font-bold text-on-surface">No hay proyectos disponibles</h2>
+      <p class="text-xs text-on-surface-variant max-w-md mx-auto">
+        Primero registra un proyecto desde el Dashboard de Control de Proyectos para visualizar y gestionar su avance en Kanban.
+      </p>
+      <a routerLink="/admin/dashboard" class="btn-primary text-xs">
+        Ir al Dashboard de Proyectos
+      </a>
+    </div>
+  } @else {
+    @let project = selectedProject()!;
+    @let stats = taskStats();
+
+    <!-- Selected Project Progress & Metadata Card -->
+    <section class="das-card p-5 sm:p-6 space-y-5 border border-outline-variant/60">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+        <!-- Project & Client Details -->
+        <div class="space-y-2.5 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 text-[11px] font-mono font-bold">
+              Cliente: {{ project.clientName }}
+            </span>
+            <span class="text-xs text-on-surface-variant">{{ project.clientCompany }}</span>
+            <span class="text-xs font-mono text-tertiary font-semibold">
+              · ${{ project.budget | number:'1.0-0' }} USD
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-on-surface">
+            {{ project.title }}
+          </h2>
+          <p class="text-xs sm:text-sm text-on-surface-variant max-w-3xl leading-relaxed">
+            {{ project.description || 'Sin descripción registrada.' }}
+          </p>
+
+          <!-- Controls: Macro Phase & Lead Collaborator -->
+          <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-3xl">
+            <div class="space-y-1">
+              <label for="project-phase-sel" class="text-[11px] font-semibold text-on-surface-variant block">
+                Fase General del Proyecto
+              </label>
+              <select
+                id="project-phase-sel"
+                [ngModel]="project.phase"
+                (ngModelChange)="onPhaseChange($event)"
+                class="das-input text-xs py-2">
+                <option value="discovery">1. Descubrimiento &amp; Specs</option>
+                <option value="design">2. Diseño UX/UI</option>
+                <option value="development">3. Desarrollo Activo</option>
+                <option value="qa_testing">4. Pruebas &amp; QA</option>
+                <option value="delivered">5. Despliegue &amp; Entrega</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="project-lead-sel" class="text-[11px] font-semibold text-on-surface-variant block">
+                Colaborador Responsable
+              </label>
+              <select
+                id="project-lead-sel"
+                [ngModel]="project.assignedCollaboratorId || ''"
+                (ngModelChange)="onLeadCollaboratorChange($event)"
+                class="das-input text-xs py-2">
+                <option value="">— Sin asignar —</option>
+                @for (collab of adminService.collaborators(); track collab.id) {
+                  <option [value]="collab.id">
+                    {{ collab.full_name }} ({{ collab.role === 'project_admin' ? 'Admin' : 'Dev' }})
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold text-on-surface-variant block">Entrega Estimada</span>
+              <div class="das-input flex items-center gap-2 text-xs font-mono text-on-surface bg-surface-container-low/90">
+                <svg class="w-4 h-4 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>{{ project.targetDeliveryDate }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Percentage Highlight Panel -->
+        <div class="lg:w-72 shrink-0 p-4 rounded-2xl bg-surface-container-low border border-outline-variant/50 space-y-3">
+          <div class="flex items-end justify-between">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-on-surface-variant font-bold block">
+                Porcentaje de Avance
+              </span>
+              <span class="text-4xl font-extrabold font-mono text-transparent bg-clip-text bg-linear-to-r from-primary to-emerald-400">
+                {{ project.progressPercentage }}%
+              </span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-mono font-bold text-emerald-400 block">
+                {{ stats.done }} / {{ stats.total }}
+              </span>
+              <span class="text-[10px] text-on-surface-variant">tareas completadas</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
+            <div
+              class="h-full rounded-full bg-linear-to-r from-primary via-cyan-400 to-emerald-400 transition-all duration-500"
+              [style.width.%]="project.progressPercentage">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono pt-1">
+            <div class="p-1.5 rounded-lg bg-surface-container-high">
+              <span class="block font-bold text-slate-300">{{ stats.backlog }}</span>
+              <span class="text-outline">Pend.</span>
+            </div>
+            <div class="p-1.5 rounded-lg bg-surface-container-high">
+              <span class="block font-bold text-primary">{{ stats.in_progress }}</span>
+              <span class="text-outline">Prog.</span>
+            </div>
+            <div class="p-1.5 rounded-lg bg-surface-container-high">
+              <span class="block font-bold text-amber-300">{{ stats.review }}</span>
+              <span class="text-outline">QA</span>
+            </div>
+            <div class="p-1.5 rounded-lg bg-surface-container-high">
+              <span class="block font-bold text-emerald-400">{{ stats.done }}</span>
+              <span class="text-outline">Listo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Kanban Quick-Seed Helper -->
+      @if (stats.total === 0) {
+        <div class="p-4 rounded-2xl bg-primary/10 border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs space-y-0.5">
+            <p class="font-bold text-primary">Este proyecto aún no tiene tarjetas en su tablero Kanban</p>
+            <p class="text-on-surface-variant">
+              Crea tareas manualmente o genera nuestra plantilla de 6 hitos de ingeniería DASFusion para comenzar a medir el porcentaje de avance automáticamente.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="seedDefaultTasks()"
+            [disabled]="adminService.isTasksLoading()"
+            class="btn-primary text-xs py-2 px-4 shrink-0 disabled:opacity-50">
+            {{ adminService.isTasksLoading() ? 'Generando...' : 'Cargar Plantilla de Hitos' }}
+          </button>
+        </div>
+      }
+    </section>
+
+    <!-- 4-Column Interactive Kanban Board -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+      @for (col of adminService.kanbanColumns; track col.id) {
+        @let colTasks = getTasksByStatus(col.id);
+
+        <section
+          (dragover)="onDragOver(col.id, $event)"
+          (dragleave)="onDragLeave(col.id)"
+          (drop)="onDrop(col.id, $event)"
+          [class]="dragOverColumn() === col.id
+            ? 'border-primary ring-2 ring-primary/30 bg-primary/5'
+            : 'border-outline-variant/60 bg-surface-container-low/90'"
+          class="rounded-2xl border p-3.5 flex flex-col gap-3 min-h-96 transition-all duration-200">
+          <!-- Column Header -->
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2" [class]="col.accentClass">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" [class]="col.dotClass"></span>
+                <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider opacity-85">
+                  {{ col.badge }}
+                </span>
+              </div>
+              <h3 class="text-sm font-bold leading-tight mt-0.5 truncate">{{ col.title }}</h3>
+              <p class="text-[11px] opacity-75 truncate">{{ col.subtitle }}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="w-7 h-7 rounded-full bg-surface-container-high border border-outline-variant/50 text-xs font-mono font-bold text-on-surface flex items-center justify-center">
+                {{ colTasks.length }}
+              </span>
+              <button
+                type="button"
+                (click)="openCreateTaskModal(col.id)"
+                [attr.aria-label]="'Agregar tarea en ' + col.title"
+                title="Agregar tarea aquí"
+                class="w-7 h-7 rounded-lg bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors flex items-center justify-center cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tasks List -->
+          <div class="space-y-3 flex-1">
+            @if (colTasks.length === 0) {
+              <div class="py-10 px-3 text-center border-2 border-dashed border-outline-variant/30 rounded-xl">
+                <p class="text-[11px] font-mono text-on-surface-variant/70">
+                  Arrastra una tarea aquí o presiona +
+                </p>
+              </div>
+            } @else {
+              @for (task of colTasks; track task.id) {
+                @let prio = getPriorityBadge(task.priority);
+                <div
+                  draggable="true"
+                  (dragstart)="onDragStart(task.id, $event)"
+                  (dragend)="onDragEnd()"
+                  [class.opacity-50]="draggedTaskId() === task.id"
+                  class="das-card p-3.5 border border-outline-variant/60 hover:border-primary/60 cursor-grab active:cursor-grabbing space-y-2.5">
+                  <!-- Card Top Row -->
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border" [class]="prio.classes">
+                      {{ prio.label }}
+                    </span>
+
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        (click)="openEditTaskModal(task)"
+                        aria-label="Editar tarea"
+                        title="Editar tarea"
+                        class="p-1 rounded-lg bg-surface-container-high hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="deleteTask(task)"
+                        aria-label="Eliminar tarea"
+                        title="Eliminar tarea"
+                        class="p-1 rounded-lg bg-surface-container-high hover:bg-error-container text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Task Content -->
+                  <div>
+                    <h4 class="text-xs sm:text-sm font-bold text-on-surface leading-snug">
+                      {{ task.title }}
+                    </h4>
+                    @if (task.description) {
+                      <p class="text-[11px] text-on-surface-variant mt-1 line-clamp-3 leading-relaxed">
+                        {{ task.description }}
+                      </p>
+                    }
+                  </div>
+
+                  <!-- Assigned Collaborator & Due Date -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                    @if (task.assignedCollaboratorName) {
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-primary/10 text-primary font-semibold border border-primary/20">
+                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        {{ task.assignedCollaboratorName }}
+                      </span>
+                    } @else {
+                      <span class="text-outline italic">Sin asignar</span>
+                    }
+
+                    @if (task.dueDate) {
+                      <span class="font-mono text-on-surface-variant">{{ task.dueDate }}</span>
+                    }
+                  </div>
+
+                  <!-- Mobile & Quick Move Arrows -->
+                  <div class="pt-2 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      [disabled]="!canMovePrev(task.status)"
+                      (click)="moveTaskStep(task, 'prev')"
+                      aria-label="Mover a columna anterior"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container-high hover:bg-primary/20 hover:text-primary text-[11px] text-on-surface-variant transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                      </svg>
+                      <span>Atrás</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      [disabled]="!canMoveNext(task.status)"
+                      (click)="moveTaskStep(task, 'next')"
+                      aria-label="Mover a siguiente columna"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container-high hover:bg-emerald-500/20 hover:text-emerald-300 text-[11px] text-on-surface-variant transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                      <span>Avanzar</span>
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+  <!-- Create / Edit Kanban Task Modal -->
+  @if (isTaskModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="relative w-full max-w-lg bg-surface-container border border-outline-variant/80 rounded-2xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-primary font-bold">
+              {{ editingTaskId() ? 'Editar Tarjeta Kanban' : 'Nueva Tarjeta Kanban' }}
+            </span>
+            <h2 class="text-lg font-extrabold text-on-surface">
+              {{ selectedProject()?.title }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="closeTaskModal()"
+            aria-label="Cerrar modal"
+            class="p-2 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        @if (taskFormError()) {
+          <div class="p-3 rounded-xl bg-error-container/80 text-on-error-container border border-error/40 text-xs">
+            {{ taskFormError() }}
+          </div>
+        }
+
+        <form [formGroup]="taskForm" (ngSubmit)="saveTask()" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="task-title" class="text-xs font-semibold text-on-surface-variant block">Título de la Tarea *</label>
+            <input id="task-title" type="text" formControlName="title" placeholder="Ej. Configurar políticas RLS en Supabase" class="das-input" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="task-desc" class="text-xs font-semibold text-on-surface-variant block">Descripción / Criterios de Aceptación</label>
+            <textarea id="task-desc" rows="3" formControlName="description" placeholder="Detalles técnicos o entregables esperados..." class="das-input"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="task-status" class="text-xs font-semibold text-on-surface-variant block">Columna Kanban</label>
+              <select id="task-status" formControlName="status" class="das-input">
+                <option value="backlog">Por Hacer (Backlog)</option>
+                <option value="in_progress">En Progreso</option>
+                <option value="review">En Revisión / QA</option>
+                <option value="done">Completado</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="task-priority" class="text-xs font-semibold text-on-surface-variant block">Prioridad</label>
+              <select id="task-priority" formControlName="priority" class="das-input">
+                <option value="low">Baja</option>
+                <option value="medium">Media</option>
+                <option value="high">Alta</option>
+                <option value="critical">Crítica</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="task-collab" class="text-xs font-semibold text-on-surface-variant block">Asignar Colaborador</label>
+              <select id="task-collab" formControlName="assigned_collaborator_id" class="das-input">
+                <option value="">— Sin asignar —</option>
+                @for (collab of adminService.collaborators(); track collab.id) {
+                  <option [value]="collab.id">{{ collab.full_name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="task-due" class="text-xs font-semibold text-on-surface-variant block">Fecha Límite</label>
+              <input id="task-due" type="date" formControlName="due_date" class="das-input" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-outline-variant/40 flex items-center justify-end gap-3">
+            <button type="button" (click)="closeTaskModal()" class="btn-secondary text-xs">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="taskForm.invalid || isSavingTask()"
+              class="btn-primary text-xs disabled:opacity-50">
+              {{ isSavingTask() ? 'Guardando...' : (editingTaskId() ? 'Actualizar Tarea' : 'Crear Tarea') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

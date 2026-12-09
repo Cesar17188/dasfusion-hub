@@ -1,0 +1,231 @@
+<div class="min-h-screen bg-surface text-on-surface flex flex-col selection:bg-primary/30 selection:text-primary">
+  <!-- Sticky Top Admin Bar -->
+  <header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/50">
+    <div class="max-w-360 mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand + Admin Pill -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          routerLink="/admin/dashboard"
+          class="flex items-center gap-2.5 group shrink-0 focus:outline-hidden focus:ring-2 focus:ring-primary rounded-xl p-1">
+          <img
+            src="https://whlxncobakktxghxdyfw.supabase.co/storage/v1/object/public/general/logoDasfusionDegradado.webp"
+            alt="DASFusion"
+            class="w-8 h-8 object-contain rounded-lg group-hover:scale-105 transition-transform"
+          />
+          <span class="text-sm sm:text-base font-bold text-on-surface tracking-tight">
+            DAS<span class="text-primary font-extrabold">Fusion</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-md bg-tertiary/15 text-[10px] font-mono text-tertiary font-bold border border-tertiary/30 uppercase">
+            Admin
+          </span>
+        </a>
+
+        <div class="hidden lg:block h-5 w-px bg-outline-variant/50"></div>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navegación de administración" class="hidden lg:flex items-center gap-1.5 bg-surface-container/80 p-1 rounded-2xl border border-outline-variant/50">
+          <a
+            routerLink="/admin/dashboard"
+            routerLinkActive="bg-primary text-on-primary font-bold shadow-md shadow-primary/20"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Clientes &amp; Proyectos</span>
+          </a>
+
+          <a
+            routerLink="/admin/kanban"
+            routerLinkActive="bg-primary text-on-primary font-bold shadow-md shadow-primary/20"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+            <span>Kanban de Proyectos</span>
+          </a>
+
+          <a
+            routerLink="/admin/collaborators"
+            routerLinkActive="bg-primary text-on-primary font-bold shadow-md shadow-primary/20"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span>Colaboradores</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Refresh Button -->
+        <button
+          type="button"
+          (click)="refreshAll()"
+          [disabled]="adminService.isLoading()"
+          aria-label="Sincronizar con Supabase"
+          title="Sincronizar datos con Supabase"
+          class="p-2 rounded-xl bg-surface-container-high/80 hover:bg-surface-container-highest border border-outline-variant/50 text-on-surface-variant hover:text-primary transition-colors cursor-pointer disabled:opacity-50">
+          <svg
+            class="w-4 h-4"
+            [class.animate-spin]="adminService.isLoading()"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- User Badge (Desktop) -->
+        <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant/40">
+          <div class="w-7 h-7 rounded-lg bg-primary/20 text-primary font-bold text-xs flex items-center justify-center uppercase">
+            {{ authService.userFullName().slice(0, 2) }}
+          </div>
+          <div class="leading-tight">
+            <p class="text-xs font-bold text-on-surface truncate max-w-36">{{ authService.userFullName() }}</p>
+            <p class="text-[10px] font-mono text-tertiary truncate max-w-36">{{ authService.adminRoleLabel() }}</p>
+          </div>
+        </div>
+
+        <!-- Back to Public Site -->
+        <a
+          routerLink="/"
+          class="hidden md:inline-flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-on-surface px-3 py-2 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/40 transition-colors">
+          <span>Sitio Web</span>
+        </a>
+
+        <!-- Logout -->
+        <button
+          type="button"
+          (click)="logout()"
+          aria-label="Cerrar sesión administrativa"
+          class="hidden sm:inline-flex items-center gap-1.5 text-xs text-error hover:text-white bg-error-container/30 hover:bg-error-container/70 border border-error/30 px-3 py-2 rounded-xl transition-all cursor-pointer font-semibold">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Salir</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          aria-label="Abrir menú de navegación"
+          class="lg:hidden p-2 rounded-xl bg-surface-container-high border border-outline-variant/60 text-on-surface hover:text-primary cursor-pointer">
+          @if (isMobileMenuOpen()) {
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          } @else {
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    @if (isMobileMenuOpen()) {
+      <div class="lg:hidden border-t border-outline-variant/40 bg-surface-container px-4 py-4 space-y-3">
+        <div class="flex items-center gap-2.5 pb-3 border-b border-outline-variant/30">
+          <div class="w-8 h-8 rounded-lg bg-primary/20 text-primary font-bold text-xs flex items-center justify-center uppercase">
+            {{ authService.userFullName().slice(0, 2) }}
+          </div>
+          <div>
+            <p class="text-xs font-bold text-on-surface">{{ authService.userFullName() }}</p>
+            <p class="text-[11px] font-mono text-tertiary">{{ authService.adminRoleLabel() }}</p>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-1.5">
+          <a
+            routerLink="/admin/dashboard"
+            (click)="closeMobileMenu()"
+            routerLinkActive="bg-primary text-on-primary font-bold"
+            class="px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-variant hover:bg-surface-container-high transition-colors">
+            Clientes &amp; Proyectos
+          </a>
+          <a
+            routerLink="/admin/kanban"
+            (click)="closeMobileMenu()"
+            routerLinkActive="bg-primary text-on-primary font-bold"
+            class="px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-variant hover:bg-surface-container-high transition-colors">
+            Kanban de Proyectos
+          </a>
+          <a
+            routerLink="/admin/collaborators"
+            (click)="closeMobileMenu()"
+            routerLinkActive="bg-primary text-on-primary font-bold"
+            class="px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-variant hover:bg-surface-container-high transition-colors">
+            Control de Colaboradores
+          </a>
+        </nav>
+
+        <div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+          <a routerLink="/" (click)="closeMobileMenu()" class="text-xs text-on-surface-variant hover:text-on-surface px-3 py-2 rounded-xl bg-surface-container-high">
+            Volver al Sitio Web
+          </a>
+          <button
+            type="button"
+            (click)="logout()"
+            class="text-xs text-error bg-error-container/40 border border-error/30 px-3.5 py-2 rounded-xl font-semibold cursor-pointer">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    }
+  </header>
+
+  <!-- Global Alerts & Toast -->
+  <div class="max-w-360 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-3">
+    @if (adminService.migrationNotice(); as notice) {
+      <div class="p-4 rounded-2xl bg-tertiary-container/40 border border-tertiary/40 text-tertiary-fixed flex items-start gap-3 text-xs sm:text-sm">
+        <svg class="w-5 h-5 text-tertiary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div class="space-y-1">
+          <p class="font-bold text-tertiary">Migración de Supabase Pendiente</p>
+          <p class="text-xs text-on-surface-variant leading-relaxed">{{ notice }}</p>
+        </div>
+      </div>
+    }
+
+    @if (adminService.errorMessage(); as error) {
+      <div class="p-4 rounded-2xl bg-error-container/60 border border-error/40 text-on-error-container flex items-start gap-3 text-xs sm:text-sm">
+        <svg class="w-5 h-5 text-error shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p>{{ error }}</p>
+      </div>
+    }
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-360 w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Floating Toast -->
+  @if (adminService.toastMessage(); as toast) {
+    <div
+      role="status"
+      aria-live="polite"
+      [class]="toast.type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : 'bg-error-container border-error/50 text-on-error-container'"
+      class="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-center gap-2.5 text-xs font-semibold">
+      @if (toast.type === 'success') {
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+      } @else {
+        <svg class="w-4 h-4 text-error shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      }
+      <span>{{ toast.text }}</span>
+    </div>
+  }
+</div>

@@ -1,0 +1,526 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[11px] font-mono text-primary font-bold uppercase tracking-wider">
+          Panel de Control Ejecutivo
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+        Clientes y Control de Proyectos
+      </h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant mt-1">
+        Supervisa a tus clientes, los proyectos contratados y selecciona cualquier proyecto para gestionar su avance en Kanban.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        routerLink="/admin/collaborators"
+        class="btn-secondary text-xs py-2.5 px-4 gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span>Colaboradores</span>
+      </a>
+
+      <button
+        type="button"
+        (click)="openCreateProjectModal()"
+        class="btn-primary text-xs py-2.5 px-4 gap-2 shadow-lg">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Nuevo Proyecto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  @let kpi = adminService.metrics();
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- KPI 1: Clients -->
+    <div class="das-card p-5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-on-surface-variant">Clientes Totales</span>
+        <span class="p-2 rounded-xl bg-primary/15 text-primary">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </span>
+      </div>
+      <p class="text-3xl font-extrabold text-on-surface font-mono">{{ kpi.totalClients }}</p>
+      <p class="text-[11px] text-on-surface-variant">Cuentas registradas y contratantes</p>
+    </div>
+
+    <!-- KPI 2: Projects -->
+    <div class="das-card p-5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-on-surface-variant">Proyectos Contratados</span>
+        <span class="p-2 rounded-xl bg-indigo-500/15 text-indigo-300">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </span>
+      </div>
+      <p class="text-3xl font-extrabold text-on-surface font-mono">{{ kpi.totalProjects }}</p>
+      <p class="text-[11px] text-on-surface-variant">
+        <span class="text-primary font-semibold">{{ kpi.activeProjects }} activos</span> ·
+        <span class="text-emerald-400 font-semibold">{{ kpi.completedProjects }} entregados</span>
+      </p>
+    </div>
+
+    <!-- KPI 3: Average Progress -->
+    <div class="das-card p-5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-on-surface-variant">Avance Promedio</span>
+        <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-300">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </span>
+      </div>
+      <p class="text-3xl font-extrabold text-emerald-400 font-mono">{{ kpi.averageProgress }}%</p>
+      <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+        <div
+          class="h-full rounded-full bg-linear-to-r from-primary to-emerald-400 transition-all duration-500"
+          [style.width.%]="kpi.averageProgress">
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 4: Budget & Team -->
+    <div class="das-card p-5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-on-surface-variant">Cartera &amp; Equipo</span>
+        <span class="p-2 rounded-xl bg-tertiary/15 text-tertiary">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+      </div>
+      <p class="text-2xl sm:text-3xl font-extrabold text-on-surface font-mono">
+        ${{ kpi.totalContractedBudget | number:'1.0-0' }}
+      </p>
+      <p class="text-[11px] text-on-surface-variant">
+        {{ kpi.totalCollaborators }} colaboradores ({{ kpi.projectAdminsCount }} admin proy.)
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Workspace: Clients Directory + Contracted Projects -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- Left Panel: Clients Directory -->
+    <section class="xl:col-span-4 das-card p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-on-surface">Nuestros Clientes</h2>
+          <p class="text-xs text-on-surface-variant">Selecciona un cliente para filtrar sus proyectos</p>
+        </div>
+        @if (selectedClientId()) {
+          <button
+            type="button"
+            (click)="selectClient(null)"
+            class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
+            Ver todos
+          </button>
+        }
+      </div>
+
+      <!-- Client Search -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          [ngModel]="clientSearch()"
+          (ngModelChange)="clientSearch.set($event)"
+          placeholder="Buscar cliente o empresa..."
+          aria-label="Buscar cliente"
+          class="das-input pl-10"
+        />
+      </div>
+
+      <!-- Clients List -->
+      <div class="space-y-2.5 max-h-145 overflow-y-auto pr-1">
+        @if (adminService.isLoading() && filteredClients().length === 0) {
+          <div class="py-10 text-center text-xs text-on-surface-variant">
+            Cargando clientes desde Supabase...
+          </div>
+        } @else if (filteredClients().length === 0) {
+          <div class="py-10 text-center border border-dashed border-outline-variant/40 rounded-xl p-4">
+            <p class="text-xs text-on-surface-variant">No se encontraron clientes registrados.</p>
+          </div>
+        } @else {
+          @for (client of filteredClients(); track client.id) {
+            <button
+              type="button"
+              (click)="selectClient(client.id)"
+              [class]="selectedClientId() === client.id
+                ? 'bg-primary/15 border-primary/60 shadow-md shadow-primary/10'
+                : 'bg-surface-container-low/80 border-outline-variant/40 hover:border-primary/40 hover:bg-surface-container-high/70'"
+              class="w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer space-y-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-primary-container text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/25">
+                    {{ getInitials(client.fullName) }}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-on-surface truncate">{{ client.fullName }}</p>
+                    <p class="text-[11px] text-on-surface-variant truncate">{{ client.companyOrTitle }}</p>
+                    <p class="text-[10px] font-mono text-outline truncate">{{ client.email }}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-[10px] font-mono font-bold text-primary shrink-0">
+                  {{ client.projectCount }} proy.
+                </span>
+              </div>
+
+              <!-- Client Progress & Budget -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-on-surface-variant">Avance promedio</span>
+                  <span class="font-mono font-bold text-on-surface">{{ client.averageProgress }}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                  <div
+                    class="h-full rounded-full bg-primary transition-all duration-300"
+                    [style.width.%]="client.averageProgress">
+                  </div>
+                </div>
+                @if (client.totalBudget > 0) {
+                  <p class="text-[10px] font-mono text-tertiary pt-0.5">
+                    Contratado: ${{ client.totalBudget | number:'1.0-0' }} USD
+                  </p>
+                }
+              </div>
+            </button>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- Right Panel: Contracted Projects -->
+    <section class="xl:col-span-8 space-y-4">
+      <!-- Filter Bar -->
+      <div class="das-card p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            [ngModel]="projectSearch()"
+            (ngModelChange)="projectSearch.set($event)"
+            placeholder="Buscar proyectos por nombre, cliente o tecnología..."
+            aria-label="Buscar proyectos"
+            class="das-input pl-10"
+          />
+        </div>
+
+        <select
+          [ngModel]="phaseFilter()"
+          (ngModelChange)="phaseFilter.set($event)"
+          aria-label="Filtrar por fase"
+          class="das-input md:w-52">
+          <option value="all">Todas las fases</option>
+          <option value="discovery">1. Descubrimiento</option>
+          <option value="design">2. Diseño UX/UI</option>
+          <option value="development">3. En Desarrollo</option>
+          <option value="qa_testing">4. Pruebas &amp; QA</option>
+          <option value="delivered">5. Entregado</option>
+        </select>
+      </div>
+
+      <!-- Active Client Filter Chip -->
+      @if (selectedClient(); as activeClient) {
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-xs">
+          <span class="text-on-surface">
+            Mostrando proyectos de <strong class="text-primary">{{ activeClient.fullName }}</strong> ({{ activeClient.companyOrTitle }})
+          </span>
+          <button
+            type="button"
+            (click)="selectClient(null)"
+            class="text-xs font-bold text-primary hover:underline cursor-pointer">
+            Quitar filtro &times;
+          </button>
+        </div>
+      }
+
+      <!-- Projects Grid -->
+      @if (adminService.isLoading() && filteredProjects().length === 0) {
+        <div class="das-card p-12 text-center space-y-3">
+          <div class="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin mx-auto"></div>
+          <p class="text-sm text-on-surface-variant">Sincronizando proyectos desde Supabase...</p>
+        </div>
+      } @else if (filteredProjects().length === 0) {
+        <div class="das-card p-10 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-surface-container-high text-primary mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base font-bold text-on-surface">No hay proyectos para mostrar</h3>
+            <p class="text-xs text-on-surface-variant max-w-sm mx-auto">
+              Crea un nuevo proyecto para un cliente o limpia los filtros activos.
+            </p>
+          </div>
+          <button type="button" (click)="openCreateProjectModal()" class="btn-primary text-xs">
+            + Registrar Primer Proyecto
+          </button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          @for (project of filteredProjects(); track project.id) {
+            @let phaseMeta = getPhaseMeta(project.phase);
+            <article
+              (click)="openProjectKanban(project.id)"
+              role="button"
+              tabindex="0"
+              (keydown.enter)="openProjectKanban(project.id)"
+              class="das-card p-5 flex flex-col justify-between gap-4 cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-primary">
+              <div class="space-y-3">
+                <!-- Top Row: Phase, Priority & Action Buttons -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border" [class]="phaseMeta.classes">
+                      {{ phaseMeta.label }}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border" [class]="getPriorityClasses(project.priority)">
+                      {{ project.priority }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      (click)="openEditProjectModal(project, $event)"
+                      aria-label="Editar proyecto"
+                      title="Editar proyecto"
+                      class="p-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteProject(project, $event)"
+                      aria-label="Eliminar proyecto"
+                      title="Eliminar proyecto"
+                      class="p-1.5 rounded-lg bg-surface-container-high hover:bg-error-container text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Title & Description -->
+                <div>
+                  <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
+                    {{ project.title }}
+                  </h3>
+                  <p class="text-xs text-on-surface-variant mt-1 line-clamp-2 leading-relaxed">
+                    {{ project.description || 'Sin descripción técnica registrada.' }}
+                  </p>
+                </div>
+
+                <!-- Client & Collaborator Info -->
+                <div class="p-3 rounded-xl bg-surface-container-low/90 border border-outline-variant/30 space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-on-surface-variant text-[11px]">Cliente:</span>
+                    <span class="font-semibold text-on-surface truncate">{{ project.clientName }}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-on-surface-variant text-[11px]">Responsable:</span>
+                    <span class="font-medium text-primary truncate">
+                      {{ project.assignedCollaboratorName || 'Sin asignar' }}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-on-surface-variant text-[11px]">Presupuesto / Entrega:</span>
+                    <span class="font-mono text-[11px] text-tertiary font-semibold">
+                      ${{ project.budget | number:'1.0-0' }} · {{ project.targetDeliveryDate }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Progress Percentage Bar -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-on-surface-variant font-medium">
+                      Avance del Proyecto
+                      @if (project.tasksTotal > 0) {
+                        <span class="text-[11px] font-mono text-outline ml-1">
+                          ({{ project.tasksDone }}/{{ project.tasksTotal }} tareas)
+                        </span>
+                      }
+                    </span>
+                    <span class="font-mono font-extrabold text-primary">{{ project.progressPercentage }}%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-linear-to-r from-primary via-cyan-400 to-emerald-400 transition-all duration-500"
+                      [style.width.%]="project.progressPercentage">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer CTA: Open Kanban -->
+              <div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1">
+                  @for (tech of project.techStack.slice(0, 3); track tech) {
+                    <span class="px-1.5 py-0.5 rounded bg-surface-container-high text-[10px] font-mono text-on-surface-variant">
+                      {{ tech }}
+                    </span>
+                  }
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-primary group-hover:translate-x-0.5 transition-transform shrink-0">
+                  <span>Abrir Kanban</span>
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- Create / Edit Project Modal -->
+  @if (isProjectModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="relative w-full max-w-2xl bg-surface-container border border-outline-variant/80 rounded-2xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-primary font-bold">
+              {{ editingProjectId() ? 'Editar Proyecto' : 'Nuevo Proyecto Contratado' }}
+            </span>
+            <h2 class="text-lg font-extrabold text-on-surface">
+              {{ editingProjectId() ? 'Actualizar datos del proyecto' : 'Registrar proyecto en Supabase' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="closeProjectModal()"
+            aria-label="Cerrar modal"
+            class="p-2 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        @if (projectFormError()) {
+          <div class="p-3 rounded-xl bg-error-container/80 text-on-error-container border border-error/40 text-xs">
+            {{ projectFormError() }}
+          </div>
+        }
+
+        <form [formGroup]="projectForm" (ngSubmit)="saveProject()" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2 space-y-1.5">
+              <label for="proj-title" class="text-xs font-semibold text-on-surface-variant block">Nombre del Proyecto *</label>
+              <input id="proj-title" type="text" formControlName="title" placeholder="Ej. Plataforma ERP Logística" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-client" class="text-xs font-semibold text-on-surface-variant block">Cliente Contratante</label>
+              <select id="proj-client" formControlName="user_id" class="das-input">
+                <option value="">— Sin cliente vinculado —</option>
+                @for (profile of clientProfileOptions(); track profile.id) {
+                  <option [value]="profile.id">
+                    {{ profile.full_name || profile.email || profile.id }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-collab" class="text-xs font-semibold text-on-surface-variant block">Colaborador Responsable</label>
+              <select id="proj-collab" formControlName="assigned_collaborator_id" class="das-input">
+                <option value="">— Sin colaborador asignado —</option>
+                @for (collab of adminService.collaborators(); track collab.id) {
+                  <option [value]="collab.id">
+                    {{ collab.full_name }} ({{ collab.role === 'project_admin' ? 'Admin Proyectos' : 'Desarrollador' }})
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-status" class="text-xs font-semibold text-on-surface-variant block">Fase Actual</label>
+              <select id="proj-status" formControlName="status" class="das-input">
+                <option value="discovery">1. Descubrimiento &amp; Specs</option>
+                <option value="design">2. Diseño UX/UI</option>
+                <option value="development">3. Desarrollo Activo</option>
+                <option value="qa_testing">4. Pruebas &amp; QA</option>
+                <option value="delivered">5. Despliegue &amp; Entrega</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-priority" class="text-xs font-semibold text-on-surface-variant block">Prioridad</label>
+              <select id="proj-priority" formControlName="priority" class="das-input">
+                <option value="low">Baja</option>
+                <option value="medium">Media</option>
+                <option value="high">Alta</option>
+                <option value="critical">Crítica</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-budget" class="text-xs font-semibold text-on-surface-variant block">Presupuesto (USD)</label>
+              <input id="proj-budget" type="number" min="0" formControlName="budget" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-progress" class="text-xs font-semibold text-on-surface-variant block">Avance Inicial (%)</label>
+              <input id="proj-progress" type="number" min="0" max="100" formControlName="progress_percentage" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-start" class="text-xs font-semibold text-on-surface-variant block">Fecha de Inicio</label>
+              <input id="proj-start" type="date" formControlName="start_date" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="proj-end" class="text-xs font-semibold text-on-surface-variant block">Entrega Estimada</label>
+              <input id="proj-end" type="date" formControlName="target_delivery_date" class="das-input" />
+            </div>
+
+            <div class="sm:col-span-2 space-y-1.5">
+              <label for="proj-tech" class="text-xs font-semibold text-on-surface-variant block">Stack Tecnológico (separado por comas)</label>
+              <input id="proj-tech" type="text" formControlName="tech_stack_text" placeholder="Angular, Supabase, Node.js, TailwindCSS" class="das-input" />
+            </div>
+
+            <div class="sm:col-span-2 space-y-1.5">
+              <label for="proj-desc" class="text-xs font-semibold text-on-surface-variant block">Alcance y Descripción *</label>
+              <textarea id="proj-desc" rows="3" formControlName="description" placeholder="Describe objetivos, módulos contratados y entregables..." class="das-input"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-outline-variant/40 flex items-center justify-end gap-3">
+            <button type="button" (click)="closeProjectModal()" class="btn-secondary text-xs">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="projectForm.invalid || isSavingProject()"
+              class="btn-primary text-xs disabled:opacity-50">
+              {{ isSavingProject() ? 'Guardando...' : (editingProjectId() ? 'Guardar Cambios' : 'Crear Proyecto') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

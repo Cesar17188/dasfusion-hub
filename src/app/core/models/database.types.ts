@@ -156,6 +156,7 @@ export type Database = {
       profiles: {
         Row: {
           id: string;
+          email: string | null;
           full_name: string | null;
           professional_title: string | null;
           bio: string | null;
@@ -165,6 +166,7 @@ export type Database = {
         };
         Insert: {
           id: string;
+          email?: string | null;
           full_name?: string | null;
           professional_title?: string | null;
           bio?: string | null;
@@ -174,6 +176,7 @@ export type Database = {
         };
         Update: {
           id?: string;
+          email?: string | null;
           full_name?: string | null;
           professional_title?: string | null;
           bio?: string | null;
@@ -188,6 +191,7 @@ export type Database = {
           id: string;
           user_id: string | null;
           lead_id: string | null;
+          assigned_collaborator_id: string | null;
           title: string;
           description: string;
           tech_stack: string[] | null;
@@ -204,6 +208,7 @@ export type Database = {
           id?: string;
           user_id?: string | null;
           lead_id?: string | null;
+          assigned_collaborator_id?: string | null;
           title: string;
           description: string;
           tech_stack?: string[] | null;
@@ -220,6 +225,7 @@ export type Database = {
           id?: string;
           user_id?: string | null;
           lead_id?: string | null;
+          assigned_collaborator_id?: string | null;
           title?: string;
           description?: string;
           tech_stack?: string[] | null;
@@ -231,6 +237,99 @@ export type Database = {
           start_date?: string | null;
           target_delivery_date?: string | null;
           created_at?: string | null;
+        };
+        Relationships: [];
+      };
+      collaborators: {
+        Row: {
+          id: string;
+          profile_id: string | null;
+          full_name: string;
+          email: string;
+          phone: string | null;
+          professional_title: string | null;
+          specialty: string | null;
+          role: 'developer' | 'project_admin';
+          status: 'active' | 'inactive' | 'on_leave';
+          skills: string[] | null;
+          avatar_url: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          profile_id?: string | null;
+          full_name: string;
+          email: string;
+          phone?: string | null;
+          professional_title?: string | null;
+          specialty?: string | null;
+          role?: 'developer' | 'project_admin';
+          status?: 'active' | 'inactive' | 'on_leave';
+          skills?: string[] | null;
+          avatar_url?: string | null;
+          notes?: string | null;
+          created_at?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          profile_id?: string | null;
+          full_name?: string;
+          email?: string;
+          phone?: string | null;
+          professional_title?: string | null;
+          specialty?: string | null;
+          role?: 'developer' | 'project_admin';
+          status?: 'active' | 'inactive' | 'on_leave';
+          skills?: string[] | null;
+          avatar_url?: string | null;
+          notes?: string | null;
+          created_at?: string | null;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
+      project_tasks: {
+        Row: {
+          id: string;
+          project_id: string;
+          title: string;
+          description: string | null;
+          status: 'backlog' | 'in_progress' | 'review' | 'done';
+          priority: 'low' | 'medium' | 'high' | 'critical';
+          assigned_collaborator_id: string | null;
+          position: number;
+          due_date: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          project_id: string;
+          title: string;
+          description?: string | null;
+          status?: 'backlog' | 'in_progress' | 'review' | 'done';
+          priority?: 'low' | 'medium' | 'high' | 'critical';
+          assigned_collaborator_id?: string | null;
+          position?: number;
+          due_date?: string | null;
+          created_at?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          project_id?: string;
+          title?: string;
+          description?: string | null;
+          status?: 'backlog' | 'in_progress' | 'review' | 'done';
+          priority?: 'low' | 'medium' | 'high' | 'critical';
+          assigned_collaborator_id?: string | null;
+          position?: number;
+          due_date?: string | null;
+          created_at?: string | null;
+          updated_at?: string | null;
         };
         Relationships: [];
       };
@@ -333,4 +432,12 @@ export type ProjectUpdate = TablesUpdate<'projects'>;
 export type Quote = Tables<'quotes'>;
 export type QuoteInsert = TablesInsert<'quotes'>;
 export type QuoteUpdate = TablesUpdate<'quotes'>;
+
+export type Collaborator = Tables<'collaborators'>;
+export type CollaboratorInsert = TablesInsert<'collaborators'>;
+export type CollaboratorUpdate = TablesUpdate<'collaborators'>;
+
+export type ProjectTask = Tables<'project_tasks'>;
+export type ProjectTaskInsert = TablesInsert<'project_tasks'>;
+export type ProjectTaskUpdate = TablesUpdate<'project_tasks'>;
 

@@ -165,7 +165,10 @@
     font-weight: 500;
     line-height: 1.4;
   }
+}
 
+/* Custom Component Classes (allows Tailwind utilities like pl-10 / pr-11 to override cleanly) */
+@layer components {
   .glass-panel {
     background-color: rgba(30, 32, 34, 0.7);
     backdrop-filter: blur(20px);

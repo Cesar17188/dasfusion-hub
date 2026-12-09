@@ -50,18 +50,15 @@ export class AuthCallbackComponent implements OnInit {
       const session = await this.supabaseService.getSession();
       
       if (session?.user) {
-        // Ensure profile exists in profiles table
-        await this.authService.syncAndFetchProfile(session.user);
-        this.router.navigate(['/portal/dashboard']);
+        await this.handleAuthenticatedUser(session.user);
         return;
       }
 
       // Check if session arrives via auth state change listener
-      const sub = this.supabaseService.onAuthStateChange(async (event, currentSession) => {
+      const sub = this.supabaseService.onAuthStateChange(async (_event, currentSession) => {
         if (currentSession?.user) {
           sub.data.subscription.unsubscribe();
-          await this.authService.syncAndFetchProfile(currentSession.user);
-          this.router.navigate(['/portal/dashboard']);
+          await this.handleAuthenticatedUser(currentSession.user);
         }
       });
 
@@ -76,6 +73,34 @@ export class AuthCallbackComponent implements OnInit {
       console.error('Callback error:', err);
       this.errorMessage.set(err?.message || 'No se pudo completar la autenticación.');
     }
+  }
+
+  private async handleAuthenticatedUser(user: NonNullable<Awaited<ReturnType<SupabaseService['getSession']>>>['user']) {
+    let targetPath = '/portal/dashboard';
+    if (typeof window !== 'undefined') {
+      try {
+        const storedNext = sessionStorage.getItem('dasfusion_auth_next');
+        if (storedNext) {
+          targetPath = storedNext;
+          sessionStorage.removeItem('dasfusion_auth_next');
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    await this.authService.syncAndFetchProfile(user);
+    if (targetPath.startsWith('/admin')) {
+      const hasAdmin = await this.authService.verifyAdminAccess(user);
+      if (hasAdmin) {
+        this.router.navigateByUrl(targetPath);
+      } else {
+        this.router.navigate(['/admin/login'], { queryParams: { reason: 'unauthorized' } });
+      }
+      return;
+    }
+
+    this.router.navigateByUrl(targetPath);
   }
 
   goToLogin() {

@@ -16,6 +16,12 @@ import {
   Quote,
   QuoteInsert,
   QuoteUpdate,
+  Collaborator,
+  CollaboratorInsert,
+  CollaboratorUpdate,
+  ProjectTask,
+  ProjectTaskInsert,
+  ProjectTaskUpdate,
 } from '../models/database.types';
 
 @Injectable({
@@ -253,6 +259,143 @@ export class SupabaseService {
 
     if (error) throw error;
     return data;
+  }
+
+  /* ==========================================================================
+     Admin Helpers: Profiles, Leads, Collaborators & Project Tasks (Kanban)
+     ========================================================================== */
+
+  async getAllProfiles(): Promise<Profile[]> {
+    const { data, error } = await this.supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async getAllLeads(): Promise<Lead[]> {
+    const { data, error } = await this.supabase
+      .from('leads')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async getCollaborators(): Promise<Collaborator[]> {
+    const { data, error } = await this.supabase
+      .from('collaborators')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async getCollaboratorByUser(userId: string, email?: string | null): Promise<Collaborator | null> {
+    let query = this.supabase.from('collaborators').select('*');
+    if (email) {
+      query = query.or(`profile_id.eq.${userId},email.ilike.${email}`);
+    } else {
+      query = query.eq('profile_id', userId);
+    }
+
+    const { data, error } = await query.limit(1).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async createCollaborator(collaborator: CollaboratorInsert): Promise<Collaborator> {
+    const { data, error } = await this.supabase
+      .from('collaborators')
+      .insert(collaborator)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  async updateCollaborator(id: string, updates: CollaboratorUpdate): Promise<Collaborator> {
+    const { data, error } = await this.supabase
+      .from('collaborators')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  async deleteCollaborator(id: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('collaborators')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+  }
+
+  async getProjectTasks(projectId?: string): Promise<ProjectTask[]> {
+    let query = this.supabase
+      .from('project_tasks')
+      .select('*')
+      .order('position', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (projectId) {
+      query = query.eq('project_id', projectId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async createProjectTask(task: ProjectTaskInsert): Promise<ProjectTask> {
+    const { data, error } = await this.supabase
+      .from('project_tasks')
+      .insert(task)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  async createProjectTasksBulk(tasks: ProjectTaskInsert[]): Promise<ProjectTask[]> {
+    const { data, error } = await this.supabase
+      .from('project_tasks')
+      .insert(tasks)
+      .select();
+
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async updateProjectTask(taskId: string, updates: ProjectTaskUpdate): Promise<ProjectTask> {
+    const { data, error } = await this.supabase
+      .from('project_tasks')
+      .update(updates)
+      .eq('id', taskId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  async deleteProjectTask(taskId: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('project_tasks')
+      .delete()
+      .eq('id', taskId);
+
+    if (error) throw error;
   }
 }
 

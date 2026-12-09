@@ -1,0 +1,394 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+        <span class="text-[11px] font-mono text-tertiary font-bold uppercase tracking-wider">
+          Gestión de Talento &amp; Permisos
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+        Control de Colaboradores
+      </h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant mt-1">
+        Registra, edita y promueve colaboradores de <strong class="text-on-surface">Desarrollador</strong> a <strong class="text-tertiary">Administrador de Proyectos</strong> con sincronización directa en Supabase.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="openCreateModal()"
+      class="btn-primary text-xs py-2.5 px-4 gap-2 self-start sm:self-auto shadow-lg">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+      </svg>
+      <span>Nuevo Colaborador</span>
+    </button>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  @let kpi = adminService.metrics();
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="das-card p-5 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-on-surface-variant block">Total Colaboradores</span>
+        <span class="text-3xl font-extrabold font-mono text-on-surface">{{ kpi.totalCollaborators }}</span>
+      </div>
+      <span class="p-3 rounded-2xl bg-primary/15 text-primary">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="das-card p-5 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-on-surface-variant block">Administradores de Proyectos</span>
+        <span class="text-3xl font-extrabold font-mono text-tertiary">{{ kpi.projectAdminsCount }}</span>
+      </div>
+      <span class="p-3 rounded-2xl bg-tertiary/15 text-tertiary">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="das-card p-5 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-on-surface-variant block">Desarrolladores</span>
+        <span class="text-3xl font-extrabold font-mono text-primary">{{ kpi.developersCount }}</span>
+      </div>
+      <span class="p-3 rounded-2xl bg-indigo-500/15 text-indigo-300">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="das-card p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+    <div class="relative flex-1">
+      <svg class="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Buscar por nombre, correo, especialidad o tecnología..."
+        aria-label="Buscar colaboradores"
+        class="das-input pl-10"
+      />
+    </div>
+
+    <select
+      [ngModel]="roleFilter()"
+      (ngModelChange)="roleFilter.set($event)"
+      aria-label="Filtrar por rol"
+      class="das-input md:w-56">
+      <option value="all">Todos los roles</option>
+      <option value="project_admin">Administrador de Proyectos</option>
+      <option value="developer">Desarrollador</option>
+    </select>
+
+    <select
+      [ngModel]="statusFilter()"
+      (ngModelChange)="statusFilter.set($event)"
+      aria-label="Filtrar por estado"
+      class="das-input md:w-44">
+      <option value="all">Todos los estados</option>
+      <option value="active">Activo</option>
+      <option value="on_leave">En Permiso</option>
+      <option value="inactive">Inactivo</option>
+    </select>
+  </div>
+
+  <!-- Collaborators Grid -->
+  @if (adminService.isLoading() && filteredCollaborators().length === 0) {
+    <div class="das-card p-12 text-center space-y-3">
+      <div class="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin mx-auto"></div>
+      <p class="text-sm text-on-surface-variant">Cargando colaboradores desde Supabase...</p>
+    </div>
+  } @else if (filteredCollaborators().length === 0) {
+    <div class="das-card p-10 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-surface-container-high text-tertiary mx-auto flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-on-surface">No hay colaboradores registrados todavía</h2>
+        <p class="text-xs text-on-surface-variant max-w-md mx-auto">
+          Ingresa a los miembros de tu equipo de desarrollo para asignarles proyectos, tareas Kanban y administrar sus permisos.
+        </p>
+      </div>
+      <button type="button" (click)="openCreateModal()" class="btn-primary text-xs">
+        + Ingresar Primer Colaborador
+      </button>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      @for (collab of filteredCollaborators(); track collab.id) {
+        @let statusMeta = getStatusMeta(collab.status);
+        @let isProjectAdmin = collab.role === 'project_admin';
+
+        <article class="das-card p-5 flex flex-col justify-between gap-4 border border-outline-variant/60">
+          <div class="space-y-4">
+            <!-- Top Row: Identity & Edit/Delete -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  [class]="isProjectAdmin
+                    ? 'bg-tertiary-container text-tertiary border-tertiary/40'
+                    : 'bg-primary-container text-primary border-primary/30'"
+                  class="w-12 h-12 rounded-2xl border font-extrabold text-sm flex items-center justify-center shrink-0">
+                  {{ getInitials(collab.full_name) }}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-bold text-on-surface truncate">{{ collab.full_name }}</h3>
+                  <p class="text-xs text-on-surface-variant truncate">
+                    {{ collab.professional_title || 'Colaborador DASFusion' }}
+                  </p>
+                  <p class="text-[11px] font-mono text-outline truncate">{{ collab.email }}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  (click)="openEditModal(collab)"
+                  aria-label="Editar colaborador"
+                  title="Editar colaborador"
+                  class="p-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  (click)="deleteCollaborator(collab)"
+                  aria-label="Eliminar colaborador"
+                  title="Eliminar colaborador"
+                  class="p-2 rounded-xl bg-surface-container-high hover:bg-error-container text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Metadata Badges -->
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="px-2.5 py-0.5 rounded-full border font-semibold" [class]="statusMeta.classes">
+                {{ statusMeta.label }}
+              </span>
+              @if (collab.specialty) {
+                <span class="das-chip">{{ collab.specialty }}</span>
+              }
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-mono">
+                {{ getAssignedCount(collab.id) }} proyectos
+              </span>
+            </div>
+
+            @if (collab.phone) {
+              <p class="text-xs text-on-surface-variant flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <span>{{ collab.phone }}</span>
+              </p>
+            }
+
+            <!-- Skills -->
+            @if (collab.skills && collab.skills.length > 0) {
+              <div class="flex flex-wrap gap-1.5">
+                @for (skill of collab.skills.slice(0, 5); track skill) {
+                  <span class="px-2 py-0.5 rounded-lg bg-surface-container-high text-[10px] font-mono text-on-surface-variant border border-outline-variant/40">
+                    {{ skill }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Interactive Role Switcher (Desarrollador <-> Administrador de Proyectos) -->
+          <div class="pt-3.5 border-t border-outline-variant/40 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-on-surface-variant uppercase tracking-wider font-mono text-[10px]">
+                Rol en Supabase
+              </span>
+              @if (updatingRoleId() === collab.id) {
+                <span class="text-primary font-mono animate-pulse">Guardando...</span>
+              } @else {
+                <span [class]="isProjectAdmin ? 'text-tertiary' : 'text-primary'" class="font-bold">
+                  {{ isProjectAdmin ? 'Admin de Proyectos' : 'Desarrollador' }}
+                </span>
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface-container-low border border-outline-variant/40">
+              <button
+                type="button"
+                (click)="onChangeRole(collab, 'developer')"
+                [disabled]="updatingRoleId() === collab.id"
+                [class]="!isProjectAdmin
+                  ? 'bg-primary text-on-primary font-bold shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'"
+                class="py-2 px-2.5 rounded-lg text-xs transition-all cursor-pointer disabled:opacity-60">
+                Desarrollador
+              </button>
+
+              <button
+                type="button"
+                (click)="onChangeRole(collab, 'project_admin')"
+                [disabled]="updatingRoleId() === collab.id"
+                [class]="isProjectAdmin
+                  ? 'bg-tertiary text-on-tertiary font-bold shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'"
+                class="py-2 px-2.5 rounded-lg text-xs transition-all cursor-pointer disabled:opacity-60">
+                Admin Proyectos
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Create / Edit Collaborator Modal -->
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="relative w-full max-w-2xl bg-surface-container border border-outline-variant/80 rounded-2xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-tertiary font-bold">
+              {{ editingCollaboratorId() ? 'Editar Colaborador' : 'Registrar Nuevo Colaborador' }}
+            </span>
+            <h2 class="text-lg font-extrabold text-on-surface">
+              {{ editingCollaboratorId() ? 'Actualizar perfil y rol' : 'Agregar colaborador a Supabase' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="closeModal()"
+            aria-label="Cerrar modal"
+            class="p-2 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        @if (formError()) {
+          <div class="p-3 rounded-xl bg-error-container/80 text-on-error-container border border-error/40 text-xs">
+            {{ formError() }}
+          </div>
+        }
+
+        <form [formGroup]="collaboratorForm" (ngSubmit)="saveCollaborator()" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="collab-name" class="text-xs font-semibold text-on-surface-variant block">Nombre Completo *</label>
+              <input id="collab-name" type="text" formControlName="full_name" placeholder="Ej. Ana María Torres" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="collab-email" class="text-xs font-semibold text-on-surface-variant block">Correo Electrónico *</label>
+              <input id="collab-email" type="email" formControlName="email" placeholder="ana.torres@dasfusion.ec" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="collab-phone" class="text-xs font-semibold text-on-surface-variant block">Teléfono / WhatsApp</label>
+              <input id="collab-phone" type="tel" formControlName="phone" placeholder="+593 99 000 0000" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="collab-title" class="text-xs font-semibold text-on-surface-variant block">Cargo / Título *</label>
+              <input id="collab-title" type="text" formControlName="professional_title" placeholder="Desarrollador Full Stack" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="collab-spec" class="text-xs font-semibold text-on-surface-variant block">Especialidad</label>
+              <input id="collab-spec" type="text" formControlName="specialty" placeholder="Backend & Cloud / AI / Frontend" class="das-input" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="collab-status" class="text-xs font-semibold text-on-surface-variant block">Estado</label>
+              <select id="collab-status" formControlName="status" class="das-input">
+                <option value="active">Activo</option>
+                <option value="on_leave">En Permiso</option>
+                <option value="inactive">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Role Visual Selector -->
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-on-surface-variant block">Rol y Permisos en la Plataforma *</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                (click)="setFormRole('developer')"
+                [class]="collaboratorForm.get('role')?.value === 'developer'
+                  ? 'border-primary bg-primary/15 ring-1 ring-primary'
+                  : 'border-outline-variant/50 bg-surface-container-low hover:border-primary/40'"
+                class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-on-surface">Desarrollador</span>
+                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-primary/20 text-primary font-bold">
+                    developer
+                  </span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">
+                  Miembro técnico asignable a proyectos y tarjetas Kanban. Sin acceso al panel administrativo.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                (click)="setFormRole('project_admin')"
+                [class]="collaboratorForm.get('role')?.value === 'project_admin'
+                  ? 'border-tertiary bg-tertiary/15 ring-1 ring-tertiary'
+                  : 'border-outline-variant/50 bg-surface-container-low hover:border-tertiary/40'"
+                class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-on-surface">Administrador de Proyectos</span>
+                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-tertiary/20 text-tertiary font-bold">
+                    project_admin
+                  </span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">
+                  Acceso completo al módulo /admin para gestionar clientes, tableros Kanban y colaboradores.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="collab-skills" class="text-xs font-semibold text-on-surface-variant block">Tecnologías / Habilidades (separadas por comas)</label>
+            <input id="collab-skills" type="text" formControlName="skills_text" placeholder="Angular, PostgreSQL, Supabase, Python" class="das-input" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="collab-notes" class="text-xs font-semibold text-on-surface-variant block">Notas Internas</label>
+            <textarea id="collab-notes" rows="2" formControlName="notes" placeholder="Disponibilidad, zona horaria o comentarios del equipo..." class="das-input"></textarea>
+          </div>
+
+          <div class="pt-4 border-t border-outline-variant/40 flex items-center justify-end gap-3">
+            <button type="button" (click)="closeModal()" class="btn-secondary text-xs">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="collaboratorForm.invalid || isSaving()"
+              class="btn-primary text-xs disabled:opacity-50">
+              {{ isSaving() ? 'Guardando en Supabase...' : (editingCollaboratorId() ? 'Guardar Cambios' : 'Registrar Colaborador') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

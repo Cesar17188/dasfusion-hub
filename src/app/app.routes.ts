@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { LandingPageComponent } from './features/landing/pages/landing-page/landing-page.component';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, adminGuestGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -57,6 +58,44 @@ export const routes: Routes = [
         path: 'settings',
         loadComponent: () => import('./portal/pages/settings/portal-settings.component').then(m => m.PortalSettingsComponent),
         title: 'Configuración de Cuenta & Privacidad | DASFusion Portal'
+      }
+    ]
+  },
+  {
+    path: 'admin/login',
+    canActivate: [adminGuestGuard],
+    loadComponent: () => import('./admin/pages/login/admin-login.component').then(m => m.AdminLoginComponent),
+    title: 'Acceso Administrativo | DASFusion Admin'
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/layout/admin-layout.component').then(m => m.AdminLayoutComponent),
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./admin/pages/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+        title: 'Control de Clientes y Proyectos | DASFusion Admin'
+      },
+      {
+        path: 'kanban',
+        loadComponent: () => import('./admin/pages/kanban/admin-project-kanban.component').then(m => m.AdminProjectKanbanComponent),
+        title: 'Tablero Kanban de Proyectos | DASFusion Admin'
+      },
+      {
+        path: 'projects/:id/kanban',
+        loadComponent: () => import('./admin/pages/kanban/admin-project-kanban.component').then(m => m.AdminProjectKanbanComponent),
+        title: 'Avance del Proyecto en Kanban | DASFusion Admin'
+      },
+      {
+        path: 'collaborators',
+        loadComponent: () => import('./admin/pages/collaborators/admin-collaborators.component').then(m => m.AdminCollaboratorsComponent),
+        title: 'Control de Colaboradores | DASFusion Admin'
       }
     ]
   },
